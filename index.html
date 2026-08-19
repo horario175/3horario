@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Registro de Matrícula · Armador de Horario</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* ============ TOKENS ============ */
+:root{
+  --ink:#1A2233;
+  --ink-soft:#4A5164;
+  --parchment:#F4EEE0;
+  --parchment-deep:#ECE3CC;
+  --card:#FBF8F0;
+  --line:#D9CFAF;
+  --burgundy:#7A2331;
+  --burgundy-dark:#5A1A24;
+  --gold:#A9812F;
+  --gold-soft:#E7D9A8;
+  --green:#3F6B4A;
+  --green-bg:#E4EEDF;
+  --red:#B23A34;
+  --red-bg:#F7E3DF;
+  --shadow: 0 2px 10px rgba(26,34,51,0.08);
+  --radius:10px;
+  --course-1:#7A2331;
+  --course-2:#2E5C6E;
+  --course-3:#8A6A1F;
+  --course-4:#3F6B4A;
+  --course-5:#5B4A8A;
+  --course-6:#B3552E;
+  --course-7:#456B8C;
+  --course-8:#79375A;
+  --course-9:#5E7A2E;
+  --course-10:#8C4A2E;
+}
+
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  background:var(--parchment);
+  color:var(--ink);
+  font-family:'Inter',system-ui,sans-serif;
+  font-size:15px;
+  line-height:1.5;
+  background-image:
+    linear-gradient(var(--parchment) 0%, var(--parchment) 100%);
+}
+
+h1,h2,h3,.display{
+  font-family:'Fraunces', serif;
+  color:var(--ink);
+  margin:0;
+}
+
+.mono{ font-family:'IBM Plex Mono', monospace; letter-spacing:0.02em; }
+
+/* ============ HEADER ============ */
+.masthead{
+  background:linear-gradient(180deg,var(--ink) 0%, #212B41 100%);
+  color:var(--parchment);
+  padding:34px 28px 26px;
+  position:relative;
+  overflow:hidden;
+  border-bottom:4px double var(--gold);
+}
+.masthead::before{
+  content:"";
+  position:absolute; inset:0;
+  background-image: repeating-linear-gradient(135deg, rgba(233,217,168,0.035) 0 2px, transparent 2px 26px);
+  pointer-events:none;
+}
+.masthead-inner{ max-width:1240px; margin:0 auto; position:relative; }
+.eyebrow{
+  font-family:'IBM Plex Mono', monospace;
+  font-size:11.5px;
+  letter-spacing:0.18em;
+  text-transform:uppercase;
+  color:var(--gold-soft);
+  margin-bottom:10px;
+  display:flex; align-items:center; gap:10px;
+}
+.eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--gold-soft);}
+.masthead h1{
+  font-size:clamp(26px,4vw,38px);
+  font-weight:600;
+  color:#FBF8F0;
+}
+.masthead p.sub{
+  margin-top:8px;
+  color:#C7CCDA;
+  max-width:620px;
+  font-size:14.5px;
+}
+.masthead-actions{
+  display:flex; gap:12px; flex-wrap:wrap; margin-top:22px;
+}
+.btn{
+  font-family:'Inter',sans-serif;
+  font-weight:600;
+  font-size:13.5px;
+  padding:11px 18px;
+  border-radius:7px;
+  border:1px solid transparent;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  transition:transform .12s ease, box-shadow .12s ease, background .15s ease;
+}
+.btn:active{ transform:translateY(1px); }
+.btn-primary{
+  background:var(--gold);
+  color:#241A05;
+  box-shadow:0 2px 0 #6f5416;
+}
+.btn-primary:hover{ background:#BE9639; }
+.btn-outline{
+  background:transparent;
+  border-color:rgba(247,243,232,0.35);
+  color:#F4EEE0;
+}
+.btn-outline:hover{ background:rgba(247,243,232,0.1); }
+.btn-ghost{
+  background:var(--card);
+  border-color:var(--line);
+  color:var(--ink);
+}
+.btn-ghost:hover{ background:var(--parchment-deep); }
+.btn:disabled{ opacity:0.45; cursor:not-allowed; }
+.btn svg{ width:15px; height:15px; flex-shrink:0; }
+
+/* ============ LAYOUT ============ */
+.layout{
+  max-width:1240px;
+  margin:0 auto;
+  padding:26px 28px 80px;
+  display:grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap:24px;
+  align-items:start;
+}
+@media (max-width: 980px){
+  .layout{ grid-template-columns: 1fr; }
+}
+
+/* ============ COURSE LIST ============ */
+.panel{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+}
+.panel-head{
+  padding:16px 20px;
+  border-bottom:1px solid var(--line);
+  display:flex; align-items:center; justify-content:space-between;
+}
+.panel-head h2{ font-size:18px; font-weight:600; }
+.progress-chip{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:12px;
+  background:var(--parchment-deep);
+  border:1px solid var(--line);
+  border-radius:20px;
+  padding:4px 12px;
+  color:var(--ink-soft);
+}
+.progress-chip.complete{ background:var(--green-bg); color:var(--green); border-color:#bcd6bf; }
+
+.course-list{ padding:14px; display:flex; flex-direction:column; gap:12px; }
+
+.course-card{
+  border:1px solid var(--line);
+  border-radius:9px;
+  background:#fff;
+  overflow:hidden;
+}
+.course-card-head{
+  display:flex; align-items:center; gap:12px;
+  padding:13px 16px;
+  cursor:pointer;
+  user-select:none;
+  background:var(--card);
+}
+.course-swatch{
+  width:10px; height:10px; border-radius:50%;
+  flex-shrink:0;
+  box-shadow:0 0 0 3px rgba(0,0,0,0.05);
+}
+.course-titles{ flex:1; min-width:0; }
+.course-code{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10.5px;
+  color:var(--gold);
+  letter-spacing:0.06em;
+  font-weight:600;
+}
+.course-name{ font-size:14.5px; font-weight:600; color:var(--ink); }
+.course-modalidad{ font-size:11.5px; color:var(--ink-soft); margin-top:1px; }
+.course-status{
+  font-size:11px; font-family:'IBM Plex Mono',monospace;
+  padding:3px 9px; border-radius:20px;
+  background:var(--parchment-deep); color:var(--ink-soft);
+  white-space:nowrap;
+}
+.course-status.picked{ background:var(--green-bg); color:var(--green); }
+.clear-course {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--red-bg); color: var(--red);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: bold; cursor: pointer;
+  transition: all 0.15s ease;
+  margin-left: 4px;
+}
+.clear-course:hover { background: var(--red); color: white; }
+.chev{
+  width:16px; height:16px; color:var(--ink-soft);
+  transition:transform .18s ease;
+  flex-shrink:0;
+}
+.course-card.open .chev{ transform:rotate(180deg); }
+
+.options-wrap{
+  max-height:0;
+  overflow:hidden;
+  transition:max-height .25s ease;
+}
+.course-card.open .options-wrap{ max-height:1200px; } /* Increased for courses with many options */
+.options-inner{ padding:4px 14px 14px; display:flex; flex-direction:column; gap:8px; }
+
+.option-card{
+  border:1.5px solid var(--line);
+  border-radius:8px;
+  padding:11px 13px;
+  cursor:pointer;
+  display:flex; gap:11px; align-items:flex-start;
+  transition:border-color .12s ease, background .12s ease;
+  background:var(--parchment);
+}
+.option-card:hover{ border-color:var(--gold); }
+.option-card.selected{
+  border-color:var(--burgundy);
+  background:#FBEFEF;
+}
+.option-card.disabled{
+  opacity: 0.5;
+  pointer-events: none;
+  background: #EAEAEA;
+}
+.option-radio{
+  width:17px; height:17px; border-radius:50%;
+  border:2px solid var(--ink-soft);
+  flex-shrink:0; margin-top:2px;
+  display:flex; align-items:center; justify-content:center;
+}
+.option-card.selected .option-radio{ border-color:var(--burgundy); }
+.option-radio::after{
+  content:""; width:8px; height:8px; border-radius:50%;
+  background:var(--burgundy); transform:scale(0);
+  transition:transform .12s ease;
+}
+.option-card.selected .option-radio::after{ transform:scale(1); }
+.option-body{ flex:1; min-width:0; }
+.option-label{ font-weight:600; font-size:13.5px; color:var(--ink); }
+.option-docente{ font-size:12px; color:var(--ink-soft); margin-top:1px; }
+.session-rows{ margin-top:7px; display:flex; flex-direction:column; gap:3px; }
+.session-row{
+  font-size:11.5px; color:var(--ink-soft);
+  display:flex; gap:7px; align-items:center;
+  font-family:'IBM Plex Mono',monospace;
+}
+.tipo-tag{
+  font-size:9.5px; font-weight:700; padding:1px 6px; border-radius:4px;
+  background:var(--gold-soft); color:#5C4816;
+}
+.tipo-tag.TEO { background: #d0e1f9; color: #1e3a8a; }
+.tipo-tag.PRA { background: #fce7f3; color: #831843; }
+
+/* ============ RIGHT COLUMN & CALENDAR ============ */
+.right-col{ position:sticky; top:16px; display:flex; flex-direction:column; gap:18px; }
+
+.seal-row{ display:flex; gap:14px; align-items:center; padding:16px 18px; }
+.seal{
+  width:58px; height:58px; border-radius:50%;
+  border:2.5px solid var(--line);
+  display:flex; align-items:center; justify-content:center;
+  flex-shrink:0;
+  font-family:'Fraunces',serif; font-weight:700; font-size:20px;
+  color:var(--ink-soft);
+  transition:all .2s ease;
+}
+.seal.ok{ border-color:var(--green); color:var(--green); background:var(--green-bg); }
+.seal.conflict{ border-color:var(--red); color:var(--red); background:var(--red-bg); }
+.seal-text .seal-title{ font-weight:700; font-size:14.5px; }
+.seal-text .seal-sub{ font-size:12px; color:var(--ink-soft); margin-top:2px; }
+
+.calendar-wrap{ padding:16px 16px 20px; overflow-x:auto; }
+.calendar-grid{
+  display:grid;
+  grid-template-columns: 46px repeat(6, minmax(78px,1fr));
+  min-width:560px;
+  border:1px solid var(--line);
+  border-radius:8px;
+  overflow:hidden;
+}
+.cal-head{
+  background:var(--ink);
+  color:var(--parchment);
+  font-size:11px;
+  font-weight:600;
+  text-align:center;
+  padding:8px 4px;
+  font-family:'IBM Plex Mono',monospace;
+  letter-spacing:0.04em;
+}
+.cal-head.corner{ background:var(--ink); }
+.cal-timecol{
+  background:var(--parchment-deep);
+  font-family:'IBM Plex Mono',monospace;
+  font-size:9.5px;
+  color:var(--ink-soft);
+  text-align:right;
+  padding-right:6px;
+  border-top:1px solid var(--line);
+  position:relative;
+  /* Defining fixed height for absolute positioning (640px = 16 hours * 40px) */
+  height: 640px; 
+}
+.cal-timecol span {
+  position: absolute; right: 6px; transform: translateY(-50%);
+}
+.cal-daycol{
+  position:relative;
+  border-left:1px solid var(--line);
+  border-top:1px solid var(--line);
+  background:repeating-linear-gradient(180deg, transparent 0 39px, rgba(217,207,175,0.35) 39px 40px);
+  height: 640px;
+}
+.cal-block{
+  position:absolute;
+  left:2px; right:2px;
+  border-radius:5px;
+  padding:4px 5px;
+  font-size:10px;
+  line-height:1.2;
+  color:#fff;
+  overflow:hidden;
+  box-shadow:0 1px 3px rgba(0,0,0,0.25);
+  border:1px solid rgba(255,255,255,0.25);
+  transition: all 0.2s ease;
+}
+.cal-block:hover { z-index: 10; transform: scale(1.02); }
+.cal-block .b-code{ font-weight:700; font-family:'IBM Plex Mono',monospace; font-size:9.5px; margin-bottom:1px;}
+.cal-block .b-nrc { font-family:'IBM Plex Mono',monospace; font-size:8px; background:rgba(0,0,0,0.15); padding:1px 3px; border-radius:2px; display:inline-block; margin-bottom:1px; }
+.cal-block .b-time{ font-family:'IBM Plex Mono',monospace; font-size:8.5px; opacity:0.9; }
+.cal-empty-note{
+  padding:26px 10px; text-align:center; color:var(--ink-soft); font-size:12.5px; grid-column:1/-1;
+}
+
+.legend{ display:flex; flex-wrap:wrap; gap:9px; padding:0 16px 16px; }
+.legend-item{ display:flex; align-items:center; gap:6px; font-size:11px; color:var(--ink-soft); }
+.legend-dot{ width:9px; height:9px; border-radius:3px; }
+
+.modal-overlay{
+  position:fixed; inset:0; background:rgba(20,25,38,0.62);
+  display:none; align-items:center; justify-content:center;
+  z-index:100; padding:20px; backdrop-filter: blur(2px);
+}
+.modal-overlay.show{ display:flex; animation:fadeIn .15s ease; }
+@keyframes fadeIn{ from{opacity:0;} to{opacity:1;} }
+.modal-box{
+  background:var(--card);
+  border-radius:12px;
+  max-width:480px; width:100%;
+  box-shadow:0 20px 60px rgba(0,0,0,0.35);
+  border:1px solid var(--line);
+  overflow:hidden;
+  animation:popIn .18s ease;
+}
+@keyframes popIn{ from{ transform:scale(0.94) translateY(6px); opacity:0;} to{transform:none; opacity:1;} }
+.modal-top{
+  background:var(--red-bg);
+  padding:22px 24px 16px;
+  border-bottom:1px solid #e3c3bf;
+  display:flex; gap:14px; align-items:flex-start;
+}
+.modal-icon{
+  width:38px; height:38px; border-radius:50%;
+  background:var(--red); color:#fff;
+  display:flex; align-items:center; justify-content:center;
+  flex-shrink:0; font-size:19px; font-weight:700;
+}
+.modal-top h3{ font-size:18px; color:var(--burgundy-dark); font-weight:700; margin:0;}
+.modal-top p{ font-size:12.5px; color:#8A423C; margin-top:3px; }
+.modal-body{ padding:16px 24px; max-height:44vh; overflow-y:auto; }
+.conflict-item{
+  border-left:3px solid var(--red);
+  background:#FCF3F1;
+  padding:10px 12px;
+  border-radius:6px;
+  margin-bottom:9px;
+  font-size:13px;
+}
+.conflict-item b{ color:var(--burgundy-dark); }
+.conflict-item .cwhen{ font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:var(--ink-soft); margin-top:3px; }
+.modal-actions{ padding:14px 24px 22px; display:flex; justify-content:flex-end; }
+.modal-actions .btn{ background:var(--ink); color:var(--parchment); }
+.modal-actions .btn:hover{ background:#2A3550; }
+
+/* ============ PRINT AREA ============ */
+#printArea{ display:none; }
+
+@media print{
+  body *{ visibility:hidden; }
+  #printArea, #printArea *{ visibility:visible; }
+  #printArea{
+    display:block;
+    position:absolute; left:0; top:0; width:100%;
+    padding:20px;
+    background: #fff;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .print-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; border-bottom: 2px solid var(--ink); padding-bottom: 10px; }
+  .print-title { font-family: 'Fraunces', serif; font-size: 24px; margin: 0; color: var(--ink); }
+  .print-sub { font-size: 12px; color: var(--ink-soft); font-family: 'IBM Plex Mono', monospace; margin: 0; }
+  .print-table { width: 100%; border-collapse: collapse; margin-bottom: 30px; font-size: 11px; font-family: 'Inter', sans-serif; }
+  .print-table th, .print-table td { border: 1px solid #E2E8F0; padding: 8px 10px; text-align: left; }
+  .print-table th { background: var(--ink) !important; color: white !important; font-weight: 600; text-transform: uppercase; font-size: 10px; letter-spacing: 0.05em; }
+  .print-table tbody tr:nth-child(even) { background-color: #F8FAFC !important; }
+  .print-cal { display: grid; grid-template-columns: 50px repeat(6, 1fr); border: 1px solid #E2E8F0; border-radius: 8px; overflow: hidden; page-break-inside: avoid; }
+  .p-head { background: var(--ink) !important; color: white !important; font-size: 10px; text-align: center; padding: 8px 4px; font-weight: 600; border-right: 1px solid rgba(255,255,255,0.2); }
+  .p-time { font-size: 9px; text-align: right; padding-right: 6px; border-top: 1px solid #E2E8F0; color: #64748B; height: 640px; position: relative; background: #F8FAFC !important; }
+  .p-time span { position: absolute; right: 4px; transform: translateY(-50%); }
+  .p-day { position: relative; border-left: 1px solid #E2E8F0; border-top: 1px solid #E2E8F0; height: 640px; background: repeating-linear-gradient(180deg, transparent 0 39px, rgba(226, 232, 240, 0.4) 39px 40px) !important; }
+  .p-block { position: absolute; left: 2px; right: 2px; border-radius: 4px; font-size: 8px; padding: 4px; color: #fff !important; overflow: hidden; line-height: 1.2; box-shadow: 0 1px 2px rgba(0,0,0,0.1); border: 1px solid rgba(255,255,255,0.3); }
+  .p-block b { font-size: 9px; display: block; margin-bottom: 2px; }
+  .p-block .p-nrc { font-family: 'IBM Plex Mono', monospace; font-size: 7.5px; opacity: 0.9; margin-bottom: 2px; background:rgba(0,0,0,0.15); padding:1px 3px; border-radius:2px; display:inline-block; }
+}
+
+footer.foot{
+  text-align:center; padding:26px 20px 40px;
+  color:var(--ink-soft); font-size:11.5px;
+  font-family:'IBM Plex Mono',monospace;
+}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="eyebrow"><span class="dot"></span>FACULTAD DE DERECHO · MATRÍCULA</div>
+    <h1>Armador de Horario</h1>
+    <p class="sub">Selecciona una opción por cada uno de tus 10 cursos. El sistema revisa automáticamente los cruces de horario y arma el calendario semanal contigo, en tiempo real.</p>
+    <div class="masthead-actions">
+      <button class="btn btn-outline" id="btnPDF">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg>
+        Descargar horario
+      </button>
+      <button class="btn btn-outline" id="btnLimpiar">Limpiar selección</button>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <!-- LEFT: COURSE SELECTION -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Tus cursos</h2>
+      <span class="progress-chip" id="progressChip">0 / 10 seleccionados</span>
+    </div>
+    <div class="course-list" id="courseList">
+      <!-- Courses will be dynamically injected here -->
+    </div>
+  </section>
+
+  <!-- RIGHT: CALENDAR -->
+  <div class="right-col">
+    <div class="panel seal-row" id="sealRow">
+      <div class="seal" id="sealBadge">—</div>
+      <div class="seal-text">
+        <div class="seal-title" id="sealTitle">Aún sin cursos seleccionados</div>
+        <div class="seal-sub" id="sealSub">Elige tus opciones a la izquierda para armar tu horario.</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>Horario semanal</h2></div>
+      <div class="calendar-wrap">
+        <div class="calendar-grid" id="calendarGrid">
+          <!-- Calendar will be dynamically injected here -->
+        </div>
+      </div>
+      <div class="legend" id="legend">
+        <!-- Legend injected dynamically based on colors -->
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="foot">Horario generado a partir del reporte oficial de secciones (PDF Adjunto) — verifica siempre contra tu sistema de matrícula oficial antes de confirmar.</footer>
+
+<!-- CONFLICT MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-box">
+    <div class="modal-top">
+      <div class="modal-icon">!</div>
+      <div>
+        <h3>Cruce de horario detectado</h3>
+        <p>El curso que intentas agregar se superpone con tu horario actual.</p>
+      </div>
+    </div>
+    <div class="modal-body" id="modalBody">
+      <!-- Conflict details injected here -->
+    </div>
+    <div class="modal-actions">
+      <button class="btn" id="modalClose">Entendido</button>
+    </div>
+  </div>
+</div>
+
+<!-- PRINT AREA -->
+<div id="printArea"></div>
+
+<footer class="foot">Horario generado para UPAO — verifica siempre contra tu sistema de matrícula oficial antes de confirmar.</footer>
+
+<!-- CONFLICT MODAL -->
+<script>
+/**
+ * Extraídos directamente del documento HORARIO.pdf proporcionado.
+ * Tiempos en formato 24H "HH:mm" para facilitar los cálculos de cruce.
+ * Días: LUN, MAR, MIE, JUE, VIE, SAB
+ */
+const coursesData = [
+  {
+    id: "c1", code: "DERE-742", name: "DEONTOLOGIA PROFESIONAL", credits: 2, type: "NPR", color: "var(--course-1)",
+    options: [
+      { id: "T1", nrc: "3432 / 3433", docente: "GARCIA TAFUR ADEM ALBERTO", sessions: [
+        { type: "PRA", day: "MIE", start: "07:00", end: "07:50" },
+        { type: "TEO", day: "MIE", start: "07:55", end: "09:40" }
+      ]},
+      { id: "T2", nrc: "3434 / 3435", docente: "HURTADO PONCE DE LEON HUGO", sessions: [
+        { type: "PRA", day: "MAR", start: "10:40", end: "11:30" },
+        { type: "TEO", day: "MAR", start: "11:35", end: "13:20" }
+      ]},
+      { id: "T3", nrc: "5614 / 5615", docente: "GARCIA TAFUR ADEM ALBERTO", sessions: [
+        { type: "PRA", day: "MIE", start: "19:50", end: "20:40" },
+        { type: "TEO", day: "MIE", start: "20:45", end: "22:30" }
+      ]}
+    ]
+  },
+  {
+    id: "c2", code: "DERE-748", name: "DERECHO PROCESAL PENAL", credits: 4, type: "PRS", color: "var(--course-2)",
+    options: [
+      { id: "T1", nrc: "10390 / 3427", docente: "ESPINOLA OTINIANO DIOMEDES", sessions: [
+        { type: "TEO", day: "MIE", start: "08:50", end: "10:35" },
+        { type: "TEO", day: "LUN", start: "11:35", end: "13:20" },
+        { type: "PRA", day: "LUN", start: "10:40", end: "11:30" }
+      ]},
+      { id: "T2", nrc: "3428 / 3429", docente: "FERNANDEZ ALTAMIRANO ANTONY", sessions: [
+        { type: "TEO", day: "JUE", start: "09:45", end: "11:30" },
+        { type: "TEO", day: "MIE", start: "11:35", end: "13:20" },
+        { type: "PRA", day: "MIE", start: "10:40", end: "11:30" }
+      ]},
+      { id: "T3", nrc: "3430 / 3431", docente: "REBAZA CARRASCO HECTOR", sessions: [
+        { type: "TEO", day: "JUE", start: "18:00", end: "19:45" },
+        { type: "TEO", day: "LUN", start: "18:55", end: "20:40" },
+        { type: "PRA", day: "LUN", start: "18:00", end: "18:50" }
+      ]},
+      { id: "T4", nrc: "9308 / 9309", docente: "FERNANDEZ ALTAMIRANO ANTONY", sessions: [
+        { type: "TEO", day: "JUE", start: "16:10", end: "17:55" },
+        { type: "TEO", day: "MIE", start: "19:50", end: "21:35" },
+        { type: "PRA", day: "MIE", start: "18:55", end: "19:45" }
+      ]}
+    ]
+  },
+  {
+    id: "c3", code: "DERE-747", name: "DERECHO CONCURSAL", credits: 2, type: "PRS", color: "var(--course-3)",
+    options: [
+      { id: "T1", nrc: "3456 / 3457", docente: "AYON AGUIRRE GUSTAVO ADOLFO", sessions: [
+        { type: "PRA", day: "VIE", start: "18:00", end: "18:50" },
+        { type: "TEO", day: "VIE", start: "18:55", end: "20:40" }
+      ]}
+    ]
+  },
+  {
+    id: "c4", code: "HUMA-1058", name: "METOD. INVESTIG CIENTIFICA", credits: 3, type: "NPR", color: "var(--course-4)",
+    options: [
+      { id: "T1", nrc: "3448 / 3449", docente: "MORI UGARTE CLAUDIA ELENA", sessions: [
+        { type: "PRA", day: "VIE", start: "10:40", end: "12:25" },
+        { type: "TEO", day: "VIE", start: "12:30", end: "14:15" }
+      ]},
+      { id: "T2", nrc: "3450 / 3451", docente: "CIEZA MOSTACERO SEGUNDO", sessions: [
+        { type: "PRA", day: "VIE", start: "07:00", end: "08:45" },
+        { type: "TEO", day: "VIE", start: "08:50", end: "10:35" }
+      ]},
+      { id: "T3", nrc: "3452 / 3453", docente: "SANTA CRUZ TERAN FLOR FANNY", sessions: [
+        { type: "PRA", day: "MAR", start: "15:15", end: "17:00" },
+        { type: "TEO", day: "VIE", start: "15:15", end: "17:00" }
+      ]}
+    ]
+  },
+  {
+    id: "c5", code: "DERE-746", name: "DELITO CONTRA ADMIN.PUBLICA", credits: 2, type: "PRS", color: "var(--course-5)",
+    options: [
+      { id: "T1", nrc: "5618 / 5619", docente: "TABOADA PILCO ELISEO", sessions: [
+        { type: "PRA", day: "MAR", start: "19:50", end: "20:40" },
+        { type: "TEO", day: "MAR", start: "20:45", end: "22:30" }
+      ]}
+    ]
+  },
+  {
+    id: "c6", code: "DERE-743", name: "PRACT.JUR.II: DESTREZ.LEGALES", credits: 3, type: "PRS", color: "var(--course-6)",
+    options: [
+      { id: "T2", nrc: "3438 / 3439", docente: "GUTIERREZ GUTIERREZ CARLOS", sessions: [
+        { type: "TEO", day: "MAR", start: "18:00", end: "19:45" },
+        { type: "PRA", day: "MAR", start: "19:50", end: "21:35" }
+      ]},
+      { id: "T3", nrc: "3440 / 3441", docente: "VILCA JULCA ELIA", sessions: [
+        { type: "TEO", day: "SAB", start: "10:40", end: "12:25" },
+        { type: "PRA", day: "SAB", start: "12:30", end: "14:15" }
+      ]},
+      { id: "T4", nrc: "3442 / 3443", docente: "GARCIA LECCA CARMEN", sessions: [
+        { type: "TEO", day: "SAB", start: "07:00", end: "08:45" },
+        { type: "PRA", day: "SAB", start: "08:50", end: "10:35" }
+      ]},
+      { id: "T5", nrc: "3444 / 3445", docente: "RODRIGUEZ VILLANUEVA LILIANA", sessions: [
+        { type: "TEO", day: "LUN", start: "18:55", end: "20:40" },
+        { type: "PRA", day: "LUN", start: "20:45", end: "22:30" }
+      ]},
+      { id: "T6", nrc: "3446 / 3447", docente: "RODRIGUEZ VILLANUEVA LILIANA", sessions: [
+        { type: "TEO", day: "JUE", start: "18:55", end: "20:40" },
+        { type: "PRA", day: "JUE", start: "20:45", end: "22:30" }
+      ]},
+      { id: "T7", nrc: "9322 / 9323", docente: "CASTILLO SAAVEDRA ERICK", sessions: [
+        { type: "TEO", day: "LUN", start: "20:45", end: "22:30" },
+        { type: "PRA", day: "JUE", start: "19:50", end: "21:35" }
+      ]}
+    ]
+  },
+  {
+    id: "c7", code: "DERE-745", name: "SEM. DERECHOS FUNDAMENTALES", credits: 2, type: "PRS", color: "var(--course-7)",
+    options: [
+      { id: "T1", nrc: "3454 / 3455", docente: "GUTIERREZ TICSE LUIS", sessions: [
+        { type: "PRA", day: "SAB", start: "11:35", end: "12:25" },
+        { type: "TEO", day: "SAB", start: "12:30", end: "14:15" }
+      ]}
+    ]
+  },
+  {
+    id: "c8", code: "DERE-741", name: "DER DE CONTRAT-PARTE ESPEC.", credits: 3, type: "PRS", color: "var(--course-8)",
+    options: [
+      { id: "T1", nrc: "3421 / 3422", docente: "URTECHO NAVARRO SANTOS", sessions: [
+        { type: "PRA", day: "LUN", start: "07:00", end: "08:45" },
+        { type: "TEO", day: "LUN", start: "08:50", end: "10:35" }
+      ]},
+      { id: "T2", nrc: "3423 / 3424", docente: "URTECHO NAVARRO SANTOS", sessions: [
+        { type: "PRA", day: "SAB", start: "07:00", end: "08:45" },
+        { type: "TEO", day: "SAB", start: "08:50", end: "10:35" }
+      ]},
+      { id: "T3", nrc: "3425 / 3426", docente: "URTECHO NAVARRO SANTOS", sessions: [
+        { type: "PRA", day: "VIE", start: "18:00", end: "19:45" },
+        { type: "TEO", day: "VIE", start: "19:50", end: "21:35" }
+      ]},
+      { id: "T4", nrc: "9294 / 9295", docente: "URTECHO NAVARRO SANTOS", sessions: [
+        { type: "PRA", day: "LUN", start: "14:20", end: "16:05" },
+        { type: "TEO", day: "MIE", start: "17:05", end: "18:50" }
+      ]}
+    ]
+  },
+  {
+    id: "c9", code: "DERE-744", name: "DER.AUTOR Y PROP.INTELECTUAL", credits: 2, type: "PRS", color: "var(--course-9)",
+    options: [
+      { id: "T1", nrc: "5616 / 5617", docente: "AYON AGUIRRE GUSTAVO ADOLFO", sessions: [
+        { type: "PRA", day: "JUE", start: "07:00", end: "07:50" },
+        { type: "TEO", day: "JUE", start: "07:55", end: "09:40" }
+      ]}
+    ]
+  },
+  {
+    id: "c10", code: "DERE-564", name: "DERECHO CIVIL VII", credits: 4, type: "PRS", color: "var(--course-10)",
+    options: [
+      { id: "T1", nrc: "10389 / 3414", docente: "SOSAYA RODRIGUEZ LILLIANA", sessions: [
+        { type: "PRA", day: "MAR", start: "07:00", end: "09:40" },
+        { type: "TEO", day: "MIE", start: "07:00", end: "08:45" }
+      ]},
+      { id: "T2", nrc: "3415 / 3416", docente: "PADILLA MANTILLA HOMERO", sessions: [
+        { type: "PRA", day: "LUN", start: "07:00", end: "09:40" },
+        { type: "TEO", day: "VIE", start: "07:00", end: "08:45" }
+      ]},
+      { id: "T3", nrc: "3417 / 3418", docente: "QUISPE VILLANUEVA EDGARDO", sessions: [
+        { type: "PRA", day: "LUN", start: "15:15", end: "17:55" },
+        { type: "TEO", day: "MIE", start: "17:05", end: "18:50" }
+      ]},
+      { id: "T4", nrc: "3419 / 3420", docente: "PADILLA MANTILLA HOMERO", sessions: [
+        { type: "PRA", day: "MAR", start: "17:05", end: "19:45" },
+        { type: "TEO", day: "MIE", start: "15:15", end: "17:00" }
+      ]},
+      { id: "T5", nrc: "12685 / 12686", docente: "SOSAYA RODRIGUEZ LILLIANA", sessions: [
+        { type: "PRA", day: "JUE", start: "07:00", end: "09:40" },
+        { type: "TEO", day: "VIE", start: "07:00", end: "08:45" }
+      ]}
+    ]
+  }
+];
+
+const DAYS = ["LUN", "MAR", "MIE", "JUE", "VIE", "SAB"];
+const START_HOUR = 7; // 07:00 AM
+const END_HOUR = 23;  // 11:00 PM (23:00)
+const HOUR_HEIGHT = 40; // px per hour
+
+// State map: courseId => optionId
+let selectedState = {}; 
+
+function timeToMins(timeStr) {
+  const [h, m] = timeStr.split(':').map(Number);
+  return h * 60 + m;
+}
+
+function formatMinsToAMPM(mins) {
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  const h12 = h % 12 || 12;
+  const mStr = m < 10 ? '0'+m : m;
+  return `${h12}:${mStr} ${ampm}`;
+}
+
+function formatTimeRange(start, end) {
+  return `${formatMinsToAMPM(timeToMins(start))} - ${formatMinsToAMPM(timeToMins(end))}`;
+}
+
+function checkConflict(newCourseId, newOptionId, currentSelections) {
+  const newCourse = coursesData.find(c => c.id === newCourseId);
+  const newOpt = newCourse.options.find(o => o.id === newOptionId);
+  
+  let conflicts = [];
+
+  for (const session of newOpt.sessions) {
+    const sStart = timeToMins(session.start);
+    const sEnd = timeToMins(session.end);
+
+    // Check against all existing selected courses (excluding the one being changed)
+    for (const [cId, oId] of Object.entries(currentSelections)) {
+      if (cId === newCourseId) continue; 
+      
+      const existCourse = coursesData.find(c => c.id === cId);
+      const existOpt = existCourse.options.find(o => o.id === oId);
+      
+      for (const eSession of existOpt.sessions) {
+        if (session.day === eSession.day) {
+          const eStart = timeToMins(eSession.start);
+          const eEnd = timeToMins(eSession.end);
+          
+          // Strict Overlap logic
+          if (sStart < eEnd && sEnd > eStart) {
+            conflicts.push({
+              course: existCourse.name,
+              code: existCourse.code,
+              day: session.day,
+              overlapStart: Math.max(sStart, eStart),
+              overlapEnd: Math.min(sEnd, eEnd)
+            });
+          }
+        }
+      }
+    }
+  }
+  return conflicts;
+}
+
+function renderCourseList() {
+  const container = document.getElementById('courseList');
+  container.innerHTML = '';
+  const legend = document.getElementById('legend');
+  legend.innerHTML = '';
+
+  coursesData.forEach((course, index) => {
+    // Add to legend
+    legend.innerHTML += `<div class="legend-item"><div class="legend-dot" style="background:${course.color}"></div>${course.name}</div>`;
+
+    const isOpen = index === 0 ? 'open' : ''; // Open first one by default
+    const isSelected = selectedState[course.id] ? 'picked' : '';
+    const statusText = selectedState[course.id] ? `LIGA ${selectedState[course.id]}` : 'Sin elegir';
+
+    let html = `
+      <div class="course-card ${isOpen}" id="card-${course.id}">
+        <div class="course-card-head" onclick="toggleAccordion('${course.id}')">
+          <div class="course-swatch" style="background:${course.color}"></div>
+          <div class="course-titles">
+            <div class="course-code">${course.code} · ${course.credits} CRED</div>
+            <div class="course-name">${course.name}</div>
+            <div class="course-modalidad">${course.type === 'PRS' ? 'Presencial' : 'No Presencial'}</div>
+          </div>
+          <div class="course-status ${isSelected}" id="status-${course.id}">${statusText}</div>
+          <div class="clear-course" id="clear-btn-${course.id}" onclick="clearCourse(event, '${course.id}')" style="display: ${selectedState[course.id] ? 'flex' : 'none'}" title="Remover curso">✕</div>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+        <div class="options-wrap">
+          <div class="options-inner">
+    `;
+
+    course.options.forEach(opt => {
+      const isOptSelected = selectedState[course.id] === opt.id ? 'selected' : '';
+      
+      let sessionsHtml = '';
+      opt.sessions.forEach(s => {
+        sessionsHtml += `
+          <div class="session-row">
+            <span class="tipo-tag ${s.type}">${s.type}</span>
+            <span>${s.day} ${formatTimeRange(s.start, s.end)}</span>
+          </div>
+        `;
+      });
+
+      html += `
+        <div class="option-card ${isOptSelected}" onclick="selectOption('${course.id}', '${opt.id}')" id="opt-${course.id}-${opt.id}">
+          <div class="option-radio"></div>
+          <div class="option-body">
+            <div class="option-label">LIGA ${opt.id} <span style="color:var(--ink-soft); font-weight:normal; font-size:11px; margin-left:6px;">(NRC: ${opt.nrc})</span></div>
+            <div class="option-docente">${opt.docente}</div>
+            <div class="session-rows">${sessionsHtml}</div>
+          </div>
+        </div>
+      `;
+    });
+
+    html += `</div></div></div>`;
+    container.innerHTML += html;
+  });
+}
+
+function toggleAccordion(courseId) {
+  const card = document.getElementById(`card-${courseId}`);
+  if(card.classList.contains('open')) {
+    card.classList.remove('open');
+  } else {
+    // Close others
+    document.querySelectorAll('.course-card').forEach(c => c.classList.remove('open'));
+    card.classList.add('open');
+  }
+}
+
+function clearCourse(event, courseId) {
+  if (event && event.stopPropagation) event.stopPropagation(); // Evita que se abra/cierre el acordeón al hacer clic en la X
+  
+  delete selectedState[courseId];
+  
+  // Actualizar UI del curso sin re-renderizar toda la lista
+  document.querySelectorAll(`#card-${courseId} .option-card`).forEach(el => el.classList.remove('selected'));
+  
+  const statusEl = document.getElementById(`status-${courseId}`);
+  statusEl.textContent = 'Sin elegir';
+  statusEl.classList.remove('picked');
+  
+  const clearBtn = document.getElementById(`clear-btn-${courseId}`);
+  if (clearBtn) clearBtn.style.display = 'none';
+
+  updateDashboard();
+  renderCalendar();
+}
+
+function selectOption(courseId, optionId) {
+  // Si hace clic en la misma opción ya seleccionada, la deselecciona (toggle)
+  if (selectedState[courseId] === optionId) {
+    clearCourse({stopPropagation: () => {}}, courseId);
+    return;
+  }
+
+  // 1. Check for conflicts
+  const conflicts = checkConflict(courseId, optionId, selectedState);
+  
+  if (conflicts.length > 0) {
+    showConflictModal(conflicts, courseId, optionId);
+    return;
+  }
+
+  // 2. Apply Selection
+  selectedState[courseId] = optionId;
+  
+  // 3. Update UI (radios, labels)
+  document.querySelectorAll(`#card-${courseId} .option-card`).forEach(el => el.classList.remove('selected'));
+  document.getElementById(`opt-${courseId}-${optionId}`).classList.add('selected');
+  
+  const statusEl = document.getElementById(`status-${courseId}`);
+  statusEl.textContent = `LIGA ${optionId}`;
+  statusEl.classList.add('picked');
+
+  // Mostrar el botón de quitar (X) para este curso
+  document.getElementById(`clear-btn-${courseId}`).style.display = 'flex';
+
+  // Close current accordion and open next unselected
+  const card = document.getElementById(`card-${courseId}`);
+  card.classList.remove('open');
+  
+  const unselectedCourse = coursesData.find(c => !selectedState[c.id]);
+  if (unselectedCourse) {
+    document.getElementById(`card-${unselectedCourse.id}`).classList.add('open');
+  }
+
+  // 4. Update Summary and Calendar
+  updateDashboard();
+  renderCalendar();
+}
+
+function updateDashboard() {
+  const count = Object.keys(selectedState).length;
+  const total = coursesData.length;
+  
+  const chip = document.getElementById('progressChip');
+  chip.textContent = `${count} / ${total} seleccionados`;
+  
+  const badge = document.getElementById('sealBadge');
+  const title = document.getElementById('sealTitle');
+  const sub = document.getElementById('sealSub');
+
+  if (count === total) {
+    chip.classList.add('complete');
+    badge.className = 'seal ok';
+    badge.innerHTML = '✓';
+    title.textContent = 'Horario completado';
+    sub.textContent = 'Has seleccionado las 10 asignaturas requeridas sin cruces.';
+  } else if (count > 0) {
+    chip.classList.remove('complete');
+    badge.className = 'seal';
+    badge.innerHTML = count;
+    title.textContent = 'Armando horario...';
+    sub.textContent = `Te faltan ${total - count} cursos por confirmar.`;
+  } else {
+    chip.classList.remove('complete');
+    badge.className = 'seal';
+    badge.innerHTML = '—';
+    title.textContent = 'Aún sin cursos seleccionados';
+    sub.textContent = 'Elige tus opciones a la izquierda para armar tu horario.';
+  }
+}
+
+function showConflictModal(conflicts, attemptCourseId, attemptOptId) {
+  const attemptCourse = coursesData.find(c => c.id === attemptCourseId);
+  const box = document.getElementById('modalBody');
+  
+  let html = `<p style="margin-top:0;font-size:14px;">La opción <b>LIGA ${attemptOptId}</b> de <b>${attemptCourse.name}</b> se cruza con:</p>`;
+  
+  conflicts.forEach(c => {
+    html += `
+      <div class="conflict-item">
+        <b>${c.code} · ${c.course}</b>
+        <div class="cwhen">Cruce el día ${c.day} de ${formatMinsToAMPM(c.overlapStart)} a ${formatMinsToAMPM(c.overlapEnd)}</div>
+      </div>
+    `;
+  });
+
+  box.innerHTML = html;
+  document.getElementById('modalOverlay').classList.add('show');
+}
+
+document.getElementById('modalClose').addEventListener('click', () => {
+  document.getElementById('modalOverlay').classList.remove('show');
+});
+
+function renderCalendar() {
+  const grid = document.getElementById('calendarGrid');
+  grid.innerHTML = '';
+
+  // 1. Headers
+  grid.innerHTML += `<div class="cal-head corner">HORA</div>`;
+  DAYS.forEach(day => {
+    grid.innerHTML += `<div class="cal-head">${day}</div>`;
+  });
+
+  // 2. Time Column (Left)
+  let timeColHtml = `<div class="cal-timecol">`;
+  for(let i = START_HOUR; i <= END_HOUR; i++) {
+    const top = (i - START_HOUR) * HOUR_HEIGHT;
+    const ampm = i >= 12 ? 'PM' : 'AM';
+    const h12 = i % 12 || 12;
+    timeColHtml += `<span style="top:${top}px">${h12}:00 ${ampm}</span>`;
+  }
+  timeColHtml += `</div>`;
+  grid.innerHTML += timeColHtml;
+
+  // 3. Day Columns
+  DAYS.forEach(day => {
+    let dayHtml = `<div class="cal-daycol">`;
+    
+    // Find all sessions for this day from selected options
+    for (const [cId, oId] of Object.entries(selectedState)) {
+      const course = coursesData.find(c => c.id === cId);
+      const opt = course.options.find(o => o.id === oId);
+      
+      opt.sessions.filter(s => s.day === day).forEach(session => {
+        const startMins = timeToMins(session.start);
+        const endMins = timeToMins(session.end);
+        
+        const topPx = ((startMins - (START_HOUR * 60)) / 60) * HOUR_HEIGHT;
+        const heightPx = ((endMins - startMins) / 60) * HOUR_HEIGHT;
+
+        dayHtml += `
+          <div class="cal-block" style="top:${topPx}px; height:${heightPx}px; background-color:${course.color}">
+            <div class="b-code">${course.code} ${session.type}</div>
+            <div class="b-nrc">NRC: ${opt.nrc}</div>
+            <div class="b-time">${formatMinsToAMPM(startMins)} - ${formatMinsToAMPM(endMins)}</div>
+          </div>
+        `;
+      });
+    }
+
+    dayHtml += `</div>`;
+    grid.innerHTML += dayHtml;
+  });
+
+  if(Object.keys(selectedState).length === 0) {
+    grid.innerHTML += `<div class="cal-empty-note">Aún no hay sesiones programadas en la semana.</div>`;
+  }
+}
+
+document.getElementById('btnLimpiar').addEventListener('click', () => {
+  selectedState = {};
+  renderCourseList();
+  updateDashboard();
+  renderCalendar();
+});
+
+document.getElementById('btnPDF').addEventListener('click', () => {
+  const printArea = document.getElementById('printArea');
+  
+  if(Object.keys(selectedState).length === 0) {
+    alert("Por favor selecciona al menos un curso para imprimir.");
+    return;
+  }
+
+  let tableRows = '';
+  for (const [cId, oId] of Object.entries(selectedState)) {
+    const course = coursesData.find(c => c.id === cId);
+    const opt = course.options.find(o => o.id === oId);
+    tableRows += `
+      <tr>
+        <td><div style="width:14px;height:14px;border-radius:4px;background:${course.color} !important; -webkit-print-color-adjust: exact; print-color-adjust: exact;"></div></td>
+        <td><b>${course.code}</b></td>
+        <td>${course.name}</td>
+        <td><b>${opt.nrc}</b></td>
+        <td>${course.credits}</td>
+        <td>LIGA ${opt.id}</td>
+        <td>${opt.docente}</td>
+      </tr>
+    `;
+  }
+
+  let calGrid = `<div class="p-head corner">HORA</div>`;
+  DAYS.forEach(d => calGrid += `<div class="p-head">${d}</div>`);
+  
+  let timeHtml = `<div class="p-time">`;
+  for(let i = START_HOUR; i <= END_HOUR; i++) {
+    const ampm = i >= 12 ? 'PM' : 'AM';
+    const h12 = i % 12 || 12;
+    timeHtml += `<span style="top:${(i-START_HOUR)*HOUR_HEIGHT}px">${h12}:00 ${ampm}</span>`;
+  }
+  timeHtml += `</div>`;
+  calGrid += timeHtml;
+
+  DAYS.forEach(day => {
+    let dayHtml = `<div class="p-day">`;
+    for (const [cId, oId] of Object.entries(selectedState)) {
+      const course = coursesData.find(c => c.id === cId);
+      const opt = course.options.find(o => o.id === oId);
+      opt.sessions.filter(s => s.day === day).forEach(session => {
+        const startMins = timeToMins(session.start);
+        const endMins = timeToMins(session.end);
+        const topPx = ((startMins - (START_HOUR * 60)) / 60) * HOUR_HEIGHT;
+        const heightPx = ((endMins - startMins) / 60) * HOUR_HEIGHT;
+        dayHtml += `
+          <div class="p-block" style="top:${topPx}px; height:${heightPx}px; background-color:${course.color} !important; border-left: 3px solid rgba(0,0,0,0.2); -webkit-print-color-adjust: exact; print-color-adjust: exact;">
+            <b>${course.code} ${session.type}</b>
+            <div class="p-nrc">NRC: ${opt.nrc}</div>
+            <div>${formatTimeRange(session.start, session.end)}</div>
+          </div>
+        `;
+      });
+    }
+    dayHtml += `</div>`;
+    calGrid += dayHtml;
+  });
+
+  printArea.innerHTML = `
+    <div class="print-header">
+      <div>
+        <h1 class="print-title">Mi Horario Pre-Matrícula UPAO</h1>
+        <p class="print-sub">Facultad de Derecho · Generado por el Armador de Horario</p>
+      </div>
+      <div style="text-align:right; font-family:'IBM Plex Mono', monospace; font-size: 10.5px; color: #64748B;">
+        FECHA: ${new Date().toLocaleDateString()}
+      </div>
+    </div>
+    <table class="print-table">
+      <thead><tr><th style="width:24px"></th><th>Código</th><th>Curso</th><th>NRCs</th><th>CR</th><th>Liga</th><th>Docente</th></tr></thead>
+      <tbody>${tableRows}</tbody>
+    </table>
+    <div class="print-cal">
+      ${calGrid}
+    </div>
+  `;
+
+  window.print();
+});
+
+// Initial Boot
+renderCourseList();
+updateDashboard();
+renderCalendar();
+
+</script>
+</body>
+</html>
